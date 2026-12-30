@@ -7,113 +7,54 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
     body { background-color: #000; color: #fff; display: flex; justify-content: center; overflow: hidden; }
-    
-    .upload-bar {
-      position: fixed;
-      top: 15px;
-      z-index: 100;
-      background: #ff2b55;
-      color: white;
-      padding: 12px 22px;
-      border-radius: 25px;
-      font-weight: bold;
-      font-size: 14px;
-      cursor: pointer;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
-    }
-
-    #status-msg {
-      position: fixed;
-      top: 68px;
-      left: 15px;
-      right: 15px;
-      z-index: 100;
-      background: rgba(20,20,20,0.95);
-      border: 1px solid #444;
-      color: #00ff88;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      text-align: center;
-      display: none;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 420px;
-      height: 100vh;
-      overflow-y: scroll;
-      scroll-snap-type: y mandatory;
-      scrollbar-width: none;
-    }
+    .upload-bar { position: fixed; top: 15px; z-index: 100; background: #ff2b55; color: white; border: none; padding: 12px 22px; border-radius: 25px; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.6); }
+    #status-msg { position: fixed; top: 68px; left: 15px; right: 15px; z-index: 100; background: rgba(20,20,20,0.95); border: 1px solid #444; color: #00ff88; padding: 10px 14px; border-radius: 12px; font-size: 13px; text-align: center; display: none; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-box { background: #1a1a1a; border: 1px solid #333; border-radius: 16px; padding: 20px; width: 100%; max-width: 360px; }
+    .modal-box h3 { margin-bottom: 15px; text-align: center; }
+    .modal-box input[type="text"] { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #444; background: #000; color: #fff; font-size: 14px; }
+    .modal-box input[type="file"] { width: 100%; margin-bottom: 16px; color: #ccc; font-size: 13px; }
+    .modal-btns { display: flex; gap: 10px; }
+    .btn-cancel { flex: 1; padding: 12px; border: none; border-radius: 8px; background: #333; color: #fff; font-weight: bold; cursor: pointer; }
+    .btn-submit { flex: 2; padding: 12px; border: none; border-radius: 8px; background: #ff2b55; color: #fff; font-weight: bold; cursor: pointer; }
+    .app-container { width: 100%; max-width: 420px; height: 100vh; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
     .app-container::-webkit-scrollbar { display: none; }
-
-    .video-card {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      scroll-snap-align: start;
-      background: #111;
-    }
-    video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .video-info {
-      position: absolute;
-      bottom: 85px;
-      left: 15px;
-      right: 80px;
-      text-shadow: 1px 1px 4px rgba(0,0,0,0.8);
-      pointer-events: none;
-    }
-    .video-info h4 { margin-bottom: 5px; font-size: 16px; }
-    .video-info p { font-size: 14px; color: #ddd; }
-
-    .actions {
-      position: absolute;
-      right: 15px;
-      bottom: 90px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      align-items: center;
-      z-index: 10;
-    }
-    .action-btn {
-      background: rgba(255,255,255,0.25);
-      border: none;
-      color: white;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      font-size: 20px;
-      cursor: pointer;
-    }
+    .video-card { position: relative; width: 100%; height: 100vh; scroll-snap-align: start; background: #111; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    .video-info { position: absolute; bottom: 85px; left: 15px; right: 80px; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); pointer-events: none; }
+    .video-info h4 { margin-bottom: 5px; font-size: 16px; color: #fff; }
+    .video-info p { font-size: 14px; color: #eee; line-height: 1.4; }
+    .actions { position: absolute; right: 15px; bottom: 90px; display: flex; flex-direction: column; gap: 18px; align-items: center; z-index: 10; }
+    .action-btn { background: rgba(255,255,255,0.25); border: none; color: white; width: 48px; height: 48px; border-radius: 50%; font-size: 20px; cursor: pointer; }
     .action-btn.liked { color: #ff2b55; background: rgba(255,43,85,0.25); }
     .count { font-size: 12px; margin-top: 4px; text-align: center; }
   </style>
 </head>
 <body>
-
-  <label class="upload-bar">
-    + Pakia Video Mtandaoni
-    <input type="file" accept="video/mp4,video/webm,video/*" style="display:none;" onchange="uploadVideo(event)">
-  </label>
-
+  <button class="upload-bar" onclick="openModal()">+ Pakia Video Mpya</button>
   <div id="status-msg">Inaandaa mfumo...</div>
+
+  <div class="modal-bg" id="uploadModal">
+    <div class="modal-box">
+      <h3>Weka Video Hewani</h3>
+      <input type="text" id="inpUsername" placeholder="Jina lako (mfano: @mjasiriamali)">
+      <input type="text" id="inpCaption" placeholder="Andika maelezo ya video yako...">
+      <input type="file" id="inpFile" accept="video/mp4,video/webm,video/*">
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeModal()">Ghairi</button>
+        <button class="btn-submit" onclick="submitVideo()">Pakia Sasa</button>
+      </div>
+    </div>
+  </div>
 
   <div class="app-container" id="feed">
     <div class="video-card" id="loader" style="display:flex; align-items:center; justify-content:center; text-align:center; padding:25px;">
       <div>
         <h3>Karibu Kwenye Jukwaa Lako!</h3>
-        <p id="sub-text" style="margin-top:10px; color:#aaa;">Inaunganisha na seva ya video...</p>
+        <p id="sub-text" style="margin-top:10px; color:#aaa;">Inaunganisha na hifadhidata...</p>
       </div>
     </div>
   </div>
-
   <script>
     let supabaseClient = null;
     const statusMsg = document.getElementById('status-msg');
@@ -125,128 +66,84 @@
       statusMsg.innerText = text;
     }
 
-    // Pakia maktaba ya Supabase
+    function openModal() { document.getElementById('uploadModal').style.display = 'flex'; }
+    function closeModal() { document.getElementById('uploadModal').style.display = 'none'; }
+
     const sdk = document.createElement('script');
     sdk.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
     sdk.onload = function() {
-      try {
-        const SUPABASE_URL = 'https://' + 'ujkqbvmcnaujrcoelgak.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_-Qz7y-V94PUFkLcjAloHFA_Uancc1Ar';
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        subText.innerText = 'Tayari! Bonyeza kitufe chekundu juu kupakia video.';
-        loadAllVideos();
-      } catch (err) {
-        subText.innerText = 'Hitilafu ya kuunganisha: ' + err.message;
-      }
-    };
-    sdk.onerror = function() {
-      subText.innerText = 'Imeshindwa kupakua mfumo. Angalia intaneti yako.';
+      const SUPABASE_URL = 'https://' + 'ujkqbvmcnaujrcoelgak.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_-Qz7y-V94PUFkLcjAloHFA_Uancc1Ar';
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      subText.innerText = 'Tayari! Bonyeza kitufe chekundu juu kupakia video yenye maelezo.';
+      loadAllVideos();
     };
     document.head.appendChild(sdk);
 
-    async function uploadVideo(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+    async function submitVideo() {
+      if (!supabaseClient) { alert('Mfumo bado unajiandaa, jaribu tena.'); return; }
+      let username = document.getElementById('inpUsername').value.trim() || '@mtumiaji';
+      if (!username.startsWith('@')) username = '@' + username;
+      const caption = document.getElementById('inpCaption').value.trim() || 'Video mpya kwenye jukwaa!';
+      const file = document.getElementById('inpFile').files[0];
+      if (!file) { alert('Tafadhali chagua video kwanza!'); return; }
 
-      if (!supabaseClient) {
-        showStatus('Mfumo bado haujaunganishwa. Onyesha upya ukurasa.', '#ff4444');
-        return;
-      }
-
+      closeModal();
       const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
       showStatus(`Inatuma video (${sizeMB} MB)... Tafadhali subiri.`);
 
-      try {
-        const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-        const { data, error } = await supabaseClient.storage
-          .from('videos')
-          .upload(fileName, file, { cacheControl: '3600', upsert: false });
+      const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+      const { error: uploadError } = await supabaseClient.storage.from('videos').upload(fileName, file);
+      if (uploadError) { showStatus('Kosa la Storage: ' + uploadError.message, '#ff4444'); return; }
 
-        if (error) {
-          showStatus('Kosa la Supabase: ' + error.message, '#ff4444');
-          return;
-        }
+      const { data: urlData } = supabaseClient.storage.from('videos').getPublicUrl(fileName);
+      const { error: dbError } = await supabaseClient.from('videos_data').insert([
+        { username: username, caption: caption, video_url: urlData.publicUrl, likes: 0 }
+      ]);
+      if (dbError) { showStatus('Kosa la Database: ' + dbError.message, '#ff4444'); return; }
 
-        showStatus('Imekamilika! Inaleta video hewani...');
-        setTimeout(() => { statusMsg.style.display = 'none'; }, 3000);
-        loadAllVideos();
-      } catch (e) {
-        showStatus('Hitilafu: ' + e.message, '#ff4444');
-      }
+      showStatus('Imekamilika! Video na maelezo vipo hewani!');
+      setTimeout(() => { statusMsg.style.display = 'none'; }, 3000);
+      loadAllVideos();
     }
 
     async function loadAllVideos() {
       if (!supabaseClient) return;
-
-      const { data, error } = await supabaseClient.storage
-        .from('videos')
-        .list('', { sortBy: { column: 'created_at', order: 'desc' } });
-
-      if (error) {
-        showStatus('Kosa la kuvuta video: ' + error.message, '#ff4444');
-        return;
-      }
-
+      const { data, error } = await supabaseClient.from('videos_data').select('*').order('created_at', { ascending: false });
+      if (error) { showStatus('Kosa la kuvuta data: ' + error.message, '#ff4444'); return; }
       if (!data || data.length === 0) return;
 
       const feed = document.getElementById('feed');
       feed.innerHTML = '';
-
-      data.forEach((file, index) => {
-        if (file.name === '.emptyFolderPlaceholder') return;
-
-        const { data: urlData } = supabaseClient.storage
-          .from('videos')
-          .getPublicUrl(file.name);
-
+      data.forEach((item) => {
         const card = document.createElement('div');
         card.className = 'video-card';
         card.innerHTML = `
-          <video src="${urlData.publicUrl}" controls autoplay muted loop playsinline></video>
-          <div class="video-info">
-            <h4>@mtumiaji_${index + 1}</h4>
-            <p>${file.name.substring(14)}</p>
-          </div>
+          <video src="${item.video_url}" controls autoplay muted loop playsinline></video>
+          <div class="video-info"><h4>${item.username}</h4><p>${item.caption}</p></div>
           <div class="actions">
-            <div>
-              <button class="action-btn" onclick="toggleLike(this)">♥</button>
-              <div class="count">0</div>
-            </div>
-            <div>
-              <button class="action-btn" onclick="alert('Sehemu ya maoni!')">💬</button>
-              <div class="count">0</div>
-            </div>
-            <div>
-              <button class="action-btn" onclick="alert('Tuma zawadi ya 500 TZS!')">🎁</button>
-              <div class="count">Tuza</div>
-            </div>
-          </div>
-        `;
+            <div><button class="action-btn" onclick="likeVideo(this, ${item.id}, ${item.likes})">♥</button><div class="count">${item.likes}</div></div>
+            <div><button class="action-btn" onclick="alert('Sehemu ya maoni inakuja!')">💬</button><div class="count">Maoni</div></div>
+            <div><button class="action-btn" onclick="alert('Tuma zawadi ya 500 TZS kwa ${item.username}!')">🎁</button><div class="count">Tuza</div></div>
+          </div>`;
         feed.appendChild(card);
       });
-
       setupObserver();
     }
 
-    function toggleLike(btn) {
-      btn.classList.toggle('liked');
-      let countDiv = btn.nextElementSibling;
-      let currentCount = parseInt(countDiv.innerText);
-      countDiv.innerText = btn.classList.contains('liked') ? currentCount + 1 : currentCount - 1;
+    async function likeVideo(btn, videoId, currentLikes) {
+      if (btn.classList.contains('liked')) return;
+      btn.classList.add('liked');
+      const newLikes = currentLikes + 1;
+      btn.nextElementSibling.innerText = newLikes;
+      await supabaseClient.from('videos_data').update({ likes: newLikes }).eq('id', videoId);
     }
 
     function setupObserver() {
       const videos = document.querySelectorAll('video');
       const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.play().catch(() => {});
-          } else {
-            entry.target.pause();
-          }
-        });
+        entries.forEach(entry => { entry.isIntersecting ? entry.target.play().catch(() => {}) : entry.target.pause(); });
       }, { threshold: 0.6 });
-
       videos.forEach(video => observer.observe(video));
     }
   </script>
