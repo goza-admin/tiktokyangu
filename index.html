@@ -98,9 +98,8 @@
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
     function openWhatsApp(phone, text) {
-      const link = 'https://' + 'wa.me/' + phone + '?text=' + encodeURIComponent(text);
-      window.open(link, '_blank');
-    }
+  window.location.href = 'whatsapp://send?phone=' + phone + '&text=' + encodeURIComponent(text);
+}
 
     const sdk = document.createElement('script');
     sdk.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -208,7 +207,7 @@
     function shareVideo(author) {
       const msg = `Tazama video kali ya ${author} kwenye jukwaa letu jipya: ${window.location.href}`;
       if (navigator.share) { navigator.share({ title: 'Jukwaa la Video', text: msg, url: window.location.href }); }
-      else { openWhatsApp('', msg); }
+      else { window.location.href = 'whatsapp://send?text=' + encodeURIComponent(msg); }
     }
 
     function setupObserver() {
