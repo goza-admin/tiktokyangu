@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jukwaa Langu la Video</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
     body { background-color: #000; color: #fff; display: flex; justify-content: center; overflow: hidden; }
@@ -20,6 +21,18 @@
       font-size: 14px;
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+    }
+
+    #status-msg {
+      position: fixed;
+      top: 65px;
+      z-index: 100;
+      background: rgba(0,0,0,0.85);
+      color: #00ff88;
+      padding: 8px 16px;
+      border-radius: 15px;
+      font-size: 13px;
+      display: none;
     }
 
     .app-container {
@@ -83,37 +96,75 @@
 <body>
 
   <label class="upload-bar">
-    + Chagua Video Kwenye Simu
-    <input type="file" accept="video/mp4,video/webm,video/*" multiple style="display:none;" onchange="loadVideos(event)">
+    + Pakia Video Mtandaoni
+    <input type="file" accept="video/mp4,video/webm,video/*" style="display:none;" onchange="uploadVideo(event)">
   </label>
 
+  <div id="status-msg">Inapakia video mtandaoni...</div>
+
   <div class="app-container" id="feed">
-    <div class="video-card" id="placeholder" style="display:flex; align-items:center; justify-content:center; text-align:center; padding:25px;">
+    <div class="video-card" id="loader" style="display:flex; align-items:center; justify-content:center; text-align:center; padding:25px;">
       <div>
         <h3>Karibu Kwenye Jukwaa Lako!</h3>
-        <p style="margin-top:12px; color:#bbb; line-height:1.5;">Bonyeza kitufe chekundu juu kuchagua video kutoka kwenye simu yako.</p>
+        <p style="margin-top:10px; color:#aaa;">Bonyeza kitufe chekundu juu kupakia video ya kwanza mtandaoni.</p>
       </div>
     </div>
   </div>
 
   <script>
-    function loadVideos(event) {
-      const files = event.target.files;
-      if (!files || files.length === 0) return;
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_-Qz7y-V94PUFkLcjAloHFA_Uancc1Ar';
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function uploadVideo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const statusMsg = document.getElementById('status-msg');
+      statusMsg.style.display = 'block';
+      statusMsg.innerText = 'Inapakia video mtandaoni, tafadhali subiri...';
+
+      const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+
+      const { data, error } = await supabaseClient.storage
+        .from('videos')
+        .upload(fileName, file);
+
+      if (error) {
+        alert('Imeshindwa kupakia: ' + error.message);
+        statusMsg.style.display = 'none';
+        return;
+      }
+
+      statusMsg.innerText = 'Imekamilika! Video ipo hewani!';
+      setTimeout(() => { statusMsg.style.display = 'none'; }, 3000);
+      loadAllVideos();
+    }
+
+    async function loadAllVideos() {
+      const { data, error } = await supabaseClient.storage
+        .from('videos')
+        .list('', { sortBy: { column: 'created_at', order: 'desc' } });
+
+      if (error || !data || data.length === 0) return;
 
       const feed = document.getElementById('feed');
-      const placeholder = document.getElementById('placeholder');
-      if (placeholder) placeholder.remove();
+      feed.innerHTML = '';
 
-      for (let i = 0; i < files.length; i++) {
-        const videoURL = URL.createObjectURL(files[i]);
+      data.forEach((file, index) => {
+        if (file.name === '.emptyFolderPlaceholder') return;
+
+        const { data: urlData } = supabaseClient.storage
+          .from('videos')
+          .getPublicUrl(file.name);
+
         const card = document.createElement('div');
         card.className = 'video-card';
         card.innerHTML = `
-          <video src="${videoURL}" controls autoplay muted loop playsinline></video>
+          <video src="${urlData.publicUrl}" controls autoplay muted loop playsinline></video>
           <div class="video-info">
-            <h4>@mjasiriamali_${i + 1}</h4>
-            <p>${files[i].name}</p>
+            <h4>@mtumiaji_${index + 1}</h4>
+            <p>${file.name.substring(14)}</p>
           </div>
           <div class="actions">
             <div>
@@ -131,10 +182,7 @@
           </div>
         `;
         feed.appendChild(card);
-      }
-
-      const firstVideo = feed.querySelector('video');
-      if (firstVideo) firstVideo.play().catch(() => {});
+      });
 
       setupObserver();
     }
@@ -160,6 +208,8 @@
 
       videos.forEach(video => observer.observe(video));
     }
+
+    loadAllVideos();
   </script>
 </body>
 </html>
