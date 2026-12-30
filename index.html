@@ -148,7 +148,7 @@
         const card = document.createElement('div');
         card.className = 'video-card';
         card.innerHTML = `
-          <video src="${item.video_url}" controls autoplay muted loop playsinline></video>
+          <video src="${item.video_url}" controls autoplay onclick="this.muted=false" loop playsinline></video>
           <div class="video-info"><h4>${item.username}</h4><p>${item.caption}</p></div>
           <div class="actions">
             <div><button class="action-btn" onclick="likeVideo(this, ${item.id}, ${item.likes})">♥</button><div class="count">${item.likes}</div></div>
@@ -164,7 +164,7 @@
           const adCard = document.createElement('div');
           adCard.className = 'video-card';
           adCard.innerHTML = `
-            <video src="${ad.video_url}" controls autoplay muted loop playsinline></video>
+            <video src="${ad.video_url}" controls autoplay onclick="this.muted=false" loop playsinline></video>
             <div class="video-info">
               <span class="sponsored-badge">TANGAZO • SPONSORED</span>
               <h4>${ad.brand_name}</h4>
