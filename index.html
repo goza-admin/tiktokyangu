@@ -7,14 +7,16 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
     body { background-color: #000; color: #fff; display: flex; justify-content: center; overflow: hidden; }
-    .upload-bar { position: fixed; top: 15px; z-index: 100; background: #ff2b55; color: white; border: none; padding: 12px 22px; border-radius: 25px; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.6); }
+    .top-nav { position: fixed; top: 15px; left: 15px; right: 15px; z-index: 100; display: flex; justify-content: center; gap: 10px; }
+    .upload-bar { background: #ff2b55; color: white; border: none; padding: 11px 18px; border-radius: 25px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.6); }
+    .ad-promo-btn { background: #1e1e1e; border: 1px solid #444; color: #00ff88; padding: 11px 16px; border-radius: 25px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.6); }
     #status-msg { position: fixed; top: 68px; left: 15px; right: 15px; z-index: 100; background: rgba(20,20,20,0.95); border: 1px solid #444; color: #00ff88; padding: 10px 14px; border-radius: 12px; font-size: 13px; text-align: center; display: none; }
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-box { background: #1a1a1a; border: 1px solid #333; border-radius: 16px; padding: 20px; width: 100%; max-width: 360px; max-height: 80vh; display: flex; flex-direction: column; }
     .modal-box h3 { margin-bottom: 12px; text-align: center; }
     .modal-box input[type="text"] { width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #000; color: #fff; font-size: 14px; }
     .modal-box input[type="file"] { width: 100%; margin-bottom: 14px; color: #ccc; font-size: 13px; }
-    .modal-btns { display: flex; gap: 10px; }
+    .modal-btns { display: flex; gap: 10px; margin-top: 8px; }
     .btn-cancel { flex: 1; padding: 11px; border: none; border-radius: 8px; background: #333; color: #fff; font-weight: bold; cursor: pointer; }
     .btn-submit { flex: 2; padding: 11px; border: none; border-radius: 8px; background: #ff2b55; color: #fff; font-weight: bold; cursor: pointer; }
     .comments-list { flex: 1; overflow-y: auto; margin-bottom: 12px; border-top: 1px solid #333; border-bottom: 1px solid #333; padding: 10px 0; min-height: 120px; max-height: 220px; }
@@ -24,9 +26,11 @@
     .app-container::-webkit-scrollbar { display: none; }
     .video-card { position: relative; width: 100%; height: 100vh; scroll-snap-align: start; background: #111; }
     video { width: 100%; height: 100%; object-fit: cover; }
-    .video-info { position: absolute; bottom: 85px; left: 15px; right: 80px; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); pointer-events: none; }
+    .video-info { position: absolute; bottom: 85px; left: 15px; right: 80px; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); }
     .video-info h4 { margin-bottom: 5px; font-size: 16px; color: #fff; }
     .video-info p { font-size: 14px; color: #eee; line-height: 1.4; }
+    .sponsored-badge { display: inline-block; background: #ffcc00; color: #000; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; margin-bottom: 6px; }
+    .wa-btn { display: inline-block; margin-top: 10px; background: #25D366; color: #000; font-weight: bold; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-size: 14px; border: none; cursor: pointer; }
     .actions { position: absolute; right: 15px; bottom: 90px; display: flex; flex-direction: column; gap: 15px; align-items: center; z-index: 10; }
     .action-btn { background: rgba(255,255,255,0.25); border: none; color: white; width: 46px; height: 46px; border-radius: 50%; font-size: 19px; cursor: pointer; }
     .action-btn.liked { color: #ff2b55; background: rgba(255,43,85,0.25); }
@@ -34,7 +38,10 @@
   </style>
 </head>
 <body>
-  <button class="upload-bar" onclick="openModal('uploadModal')">+ Pakia Video Mpya</button>
+  <div class="top-nav">
+    <button class="upload-bar" onclick="openModal('uploadModal')">+ Pakia Video</button>
+    <button class="ad-promo-btn" onclick="openModal('advertiseModal')">📢 Tangaza Nasi</button>
+  </div>
   <div id="status-msg">Inaandaa mfumo...</div>
 
   <div class="modal-bg" id="uploadModal">
@@ -63,12 +70,24 @@
     </div>
   </div>
 
+  <div class="modal-bg" id="advertiseModal">
+    <div class="modal-box">
+      <h3>Tangaza Biashara Yako Hapa!</h3>
+      <p style="font-size:14px; color:#ddd; line-height:1.5; margin-bottom:14px;">Fikia wateja wanaotazama video kila siku. Tangazo lako litaonekana katikati ya video likiwa na kitufe cha kuwapeleka wateja WhatsApp yako.</p>
+      <p style="font-size:13px; color:#00ff88; margin-bottom:14px;">Gharama: 5,000 TZS / Wiki au 15,000 TZS / Mwezi.</p>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeModal('advertiseModal')">Funga</button>
+        <button class="btn-submit" onclick="openWhatsApp('255670248309', 'Habari, nahitaji kutangaza biashara yangu kwenye jukwaa lenu!')">Wasiliana WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
   <div class="app-container" id="feed">
     <div class="video-card" id="loader" style="display:flex; align-items:center; justify-content:center; text-align:center; padding:25px;">
       <div><h3>Karibu Kwenye Jukwaa Lako!</h3><p id="sub-text" style="margin-top:10px; color:#aaa;">Inaunganisha na hifadhidata...</p></div>
     </div>
   </div>
-  <script>
+   <script>
     let supabaseClient = null;
     let activeVideoId = null;
     const statusMsg = document.getElementById('status-msg');
@@ -77,6 +96,11 @@
     function showStatus(text, color = '#00ff88') { statusMsg.style.display = 'block'; statusMsg.style.color = color; statusMsg.innerText = text; }
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function openWhatsApp(phone, text) {
+      const link = 'https://' + 'wa.me/' + phone + '?text=' + encodeURIComponent(text);
+      window.open(link, '_blank');
+    }
 
     const sdk = document.createElement('script');
     sdk.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -112,12 +136,15 @@
 
     async function loadAllVideos() {
       if (!supabaseClient) return;
-      const { data } = await supabaseClient.from('videos_data').select('*').order('created_at', { ascending: false });
-      if (!data || data.length === 0) return;
+      const { data: videos } = await supabaseClient.from('videos_data').select('*').order('created_at', { ascending: false });
+      const { data: ads } = await supabaseClient.from('ads_data').select('*');
+      if (!videos || videos.length === 0) return;
 
       const feed = document.getElementById('feed');
       feed.innerHTML = '';
-      data.forEach((item) => {
+      let adIndex = 0;
+
+      videos.forEach((item, index) => {
         const card = document.createElement('div');
         card.className = 'video-card';
         card.innerHTML = `
@@ -130,6 +157,22 @@
             <div><button class="action-btn" onclick="alert('Tuma zawadi ya 500 TZS kwa ${item.username}!')">🎁</button><div class="count">Tuza</div></div>
           </div>`;
         feed.appendChild(card);
+
+        if (ads && ads.length > 0 && (index + 1) % 2 === 0) {
+          const ad = ads[adIndex % ads.length];
+          adIndex++;
+          const adCard = document.createElement('div');
+          adCard.className = 'video-card';
+          adCard.innerHTML = `
+            <video src="${ad.video_url}" controls autoplay muted loop playsinline></video>
+            <div class="video-info">
+              <span class="sponsored-badge">TANGAZO • SPONSORED</span>
+              <h4>${ad.brand_name}</h4>
+              <p>${ad.ad_text}</p>
+              <button class="wa-btn" onclick="openWhatsApp('${ad.whatsapp_number}', 'Habari ${ad.brand_name}, nimeona tangazo lenu kwenye jukwaa la video!')">💬 Agiza WhatsApp</button>
+            </div>`;
+          feed.appendChild(adCard);
+        }
       });
       setupObserver();
     }
@@ -165,7 +208,7 @@
     function shareVideo(author) {
       const msg = `Tazama video kali ya ${author} kwenye jukwaa letu jipya: ${window.location.href}`;
       if (navigator.share) { navigator.share({ title: 'Jukwaa la Video', text: msg, url: window.location.href }); }
-      else { window.open(`https://wa.me{encodeURIComponent(msg)}`, '_blank'); }
+      else { openWhatsApp('', msg); }
     }
 
     function setupObserver() {
@@ -178,3 +221,4 @@
   </script>
 </body>
 </html>
+ 
