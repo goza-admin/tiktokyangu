@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jukwaa Langu la Video</title>
-  <script src="https://unpkg.com"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
     body { background-color: #000; color: #fff; display: flex; justify-content: center; overflow: hidden; }
@@ -112,11 +111,25 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_-Qz7y-V94PUFkLcjAloHFA_Uancc1Ar';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let supabaseClient = null;
+
+    // Pakia maktaba ya Supabase bila linki kukatwa
+    const sdk = document.createElement('script');
+    sdk.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    sdk.onload = function() {
+      const SUPABASE_URL = 'https://' + 'ujkqbvmcnaujrcoelgak.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_-Qz7y-V94PUFkLcjAloHFA_Uancc1Ar';
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      loadAllVideos();
+    };
+    document.head.appendChild(sdk);
 
     async function uploadVideo(event) {
+      if (!supabaseClient) {
+        alert('Mfumo bado unajiandaa, jaribu tena baada ya sekunde 2.');
+        return;
+      }
+
       const file = event.target.files[0];
       if (!file) return;
 
@@ -142,11 +155,17 @@
     }
 
     async function loadAllVideos() {
+      if (!supabaseClient) return;
+
       const { data, error } = await supabaseClient.storage
         .from('videos')
         .list('', { sortBy: { column: 'created_at', order: 'desc' } });
 
-      if (error || !data || data.length === 0) return;
+      if (error) {
+        console.error(error);
+        return;
+      }
+      if (!data || data.length === 0) return;
 
       const feed = document.getElementById('feed');
       feed.innerHTML = '';
@@ -208,8 +227,6 @@
 
       videos.forEach(video => observer.observe(video));
     }
-
-    loadAllVideos();
   </script>
 </body>
 </html>
