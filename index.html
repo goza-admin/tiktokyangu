@@ -24,13 +24,17 @@
 
     #status-msg {
       position: fixed;
-      top: 65px;
+      top: 68px;
+      left: 15px;
+      right: 15px;
       z-index: 100;
-      background: rgba(0,0,0,0.85);
+      background: rgba(20,20,20,0.95);
+      border: 1px solid #444;
       color: #00ff88;
-      padding: 8px 16px;
-      border-radius: 15px;
+      padding: 10px 14px;
+      border-radius: 12px;
       font-size: 13px;
+      text-align: center;
       display: none;
     }
 
@@ -99,59 +103,76 @@
     <input type="file" accept="video/mp4,video/webm,video/*" style="display:none;" onchange="uploadVideo(event)">
   </label>
 
-  <div id="status-msg">Inapakia video mtandaoni...</div>
+  <div id="status-msg">Inaandaa mfumo...</div>
 
   <div class="app-container" id="feed">
     <div class="video-card" id="loader" style="display:flex; align-items:center; justify-content:center; text-align:center; padding:25px;">
       <div>
         <h3>Karibu Kwenye Jukwaa Lako!</h3>
-        <p style="margin-top:10px; color:#aaa;">Bonyeza kitufe chekundu juu kupakia video ya kwanza mtandaoni.</p>
+        <p id="sub-text" style="margin-top:10px; color:#aaa;">Inaunganisha na seva ya video...</p>
       </div>
     </div>
   </div>
 
   <script>
     let supabaseClient = null;
+    const statusMsg = document.getElementById('status-msg');
+    const subText = document.getElementById('sub-text');
 
-    // Pakia maktaba ya Supabase bila linki kukatwa
+    function showStatus(text, color = '#00ff88') {
+      statusMsg.style.display = 'block';
+      statusMsg.style.color = color;
+      statusMsg.innerText = text;
+    }
+
+    // Pakia maktaba ya Supabase
     const sdk = document.createElement('script');
     sdk.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
     sdk.onload = function() {
-      const SUPABASE_URL = 'https://' + 'ujkqbvmcnaujrcoelgak.supabase.co';
-      const SUPABASE_KEY = 'sb_publishable_-Qz7y-V94PUFkLcjAloHFA_Uancc1Ar';
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      loadAllVideos();
+      try {
+        const SUPABASE_URL = 'https://' + 'ujkqbvmcnaujrcoelgak.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_-Qz7y-V94PUFkLcjAloHFA_Uancc1Ar';
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        subText.innerText = 'Tayari! Bonyeza kitufe chekundu juu kupakia video.';
+        loadAllVideos();
+      } catch (err) {
+        subText.innerText = 'Hitilafu ya kuunganisha: ' + err.message;
+      }
+    };
+    sdk.onerror = function() {
+      subText.innerText = 'Imeshindwa kupakua mfumo. Angalia intaneti yako.';
     };
     document.head.appendChild(sdk);
 
     async function uploadVideo(event) {
-      if (!supabaseClient) {
-        alert('Mfumo bado unajiandaa, jaribu tena baada ya sekunde 2.');
-        return;
-      }
-
       const file = event.target.files[0];
       if (!file) return;
 
-      const statusMsg = document.getElementById('status-msg');
-      statusMsg.style.display = 'block';
-      statusMsg.innerText = 'Inapakia video mtandaoni, tafadhali subiri...';
-
-      const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-
-      const { data, error } = await supabaseClient.storage
-        .from('videos')
-        .upload(fileName, file);
-
-      if (error) {
-        alert('Imeshindwa kupakia: ' + error.message);
-        statusMsg.style.display = 'none';
+      if (!supabaseClient) {
+        showStatus('Mfumo bado haujaunganishwa. Onyesha upya ukurasa.', '#ff4444');
         return;
       }
 
-      statusMsg.innerText = 'Imekamilika! Video ipo hewani!';
-      setTimeout(() => { statusMsg.style.display = 'none'; }, 3000);
-      loadAllVideos();
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      showStatus(`Inatuma video (${sizeMB} MB)... Tafadhali subiri.`);
+
+      try {
+        const fileName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+        const { data, error } = await supabaseClient.storage
+          .from('videos')
+          .upload(fileName, file, { cacheControl: '3600', upsert: false });
+
+        if (error) {
+          showStatus('Kosa la Supabase: ' + error.message, '#ff4444');
+          return;
+        }
+
+        showStatus('Imekamilika! Inaleta video hewani...');
+        setTimeout(() => { statusMsg.style.display = 'none'; }, 3000);
+        loadAllVideos();
+      } catch (e) {
+        showStatus('Hitilafu: ' + e.message, '#ff4444');
+      }
     }
 
     async function loadAllVideos() {
@@ -162,9 +183,10 @@
         .list('', { sortBy: { column: 'created_at', order: 'desc' } });
 
       if (error) {
-        console.error(error);
+        showStatus('Kosa la kuvuta video: ' + error.message, '#ff4444');
         return;
       }
+
       if (!data || data.length === 0) return;
 
       const feed = document.getElementById('feed');
